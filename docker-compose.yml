@@ -1,0 +1,38 @@
+services:
+  mockex-engine:
+    container_name: mockex-engine
+    ports:
+      - "${PORT:-9001}:${PORT:-9001}"
+    volumes:
+      - .:/app
+      - cargo-target:/app/target
+    environment:
+      PORT: ${PORT:-9001}
+      RUST_LOG: info
+    restart: unless-stopped
+
+    # Dev Profile: use cargo-watch live reload
+    profiles: ["dev"]
+    build:
+      context: .
+      target: dev
+
+    command: cargo watch -x run
+
+  mockex-engine-prod:
+    container_name: mockex-engine-prod
+    ports:
+      - "${PORT:-9001}:${PORT:-9001}"
+    environment:
+      PORT: ${PORT:-9001}
+      RUST_LOG: info
+    restart: unless-stopped
+
+    # Prod Profile: built, optimized binary
+    profiles: ["prod"]
+    build:
+      context: .
+      target: prod
+
+volumes:
+  cargo-target:
