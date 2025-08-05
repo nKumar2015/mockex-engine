@@ -68,7 +68,7 @@ async fn prepare(Query(params): Query<HashMap<String, String>>,
         volatility: params["volatility"].parse::<f32>().map_err(|_| (StatusCode::BAD_REQUEST, "Invalid volatility".into()))?,
         noise_level: params["noise"].parse::<f32>().map_err(|_| (StatusCode::BAD_REQUEST, "Invalid noise".into()))?,
         session_length_min: params["length"].parse::<u64>().map_err(|_| (StatusCode::BAD_REQUEST, "Invalid noise".into()))?,
-        // start_time: time,
+        // start_time: time, | Consider if we want to support this
         session_id: id.to_string(),
         market_data: data_points
     };
