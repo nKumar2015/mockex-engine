@@ -1,5 +1,6 @@
 use std::{collections::HashMap, sync::{Arc, RwLock}};
 use serde::Deserialize;
+use serde_json::Value;
 
 pub type SharedState = Arc<RwLock<AppState>>;
 
@@ -10,7 +11,6 @@ pub struct SessionParams {
     pub artificial_delay_ms: u32,
     pub volatility: f32,
     pub noise_level: f32,
-    // start_time: UtcDateTime,
     pub session_length_min: u64,
     pub session_id: String,
     pub market_data: Vec<QuoteInstance>
@@ -27,27 +27,47 @@ pub struct YahooChart {
 
 #[derive(Debug, Deserialize)]
 pub struct Chart {
-    pub result: Vec<ChartResult>,
+    pub result: Option<Vec<ChartResult>>,
+    #[serde(default)]
+    pub error: Option<Value>,
 }
 
 #[derive(Debug, Deserialize)]
 pub struct ChartResult {
-    pub timestamp: Vec<i64>,
-    pub indicators: Indicators,
+    #[serde(default)]
+    pub meta: Option<Value>,           // Ignored fields are kept as JSON Value
+    #[serde(default)]
+    pub timestamp: Option<Vec<i64>>,
+    #[serde(default)]
+    pub indicators: Option<Indicators>,
 }
 
 #[derive(Debug, Deserialize)]
 pub struct Indicators {
-    pub quote: Vec<Quote>,
+    #[serde(default)]
+    pub quote: Option<Vec<Quote>>,
+    #[serde(default)]
+    pub adjclose: Option<Vec<AdjClose>>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct AdjClose {
+    #[serde(default)]
+    pub adjclose: Option<Vec<Option<f64>>>,
 }
 
 #[derive(Debug, Deserialize)]
 pub struct Quote {
-    pub open: Vec<Option<f64>>,
-    pub high: Vec<Option<f64>>,
-    pub low: Vec<Option<f64>>,
-    pub close: Vec<Option<f64>>,
-    pub volume: Vec<Option<u64>>,
+    #[serde(default)]
+    pub open: Option<Vec<Option<f64>>>,
+    #[serde(default)]
+    pub high: Option<Vec<Option<f64>>>,
+    #[serde(default)]
+    pub low: Option<Vec<Option<f64>>>,
+    #[serde(default)]
+    pub close: Option<Vec<Option<f64>>>,
+    #[serde(default)]
+    pub volume: Option<Vec<Option<u64>>>,
 }
 
 #[derive(Clone)]
